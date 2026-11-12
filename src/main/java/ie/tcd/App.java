@@ -35,7 +35,7 @@ public class App {
                 System.out.println("Running " + runName);
 
                 Index.createIndex(a.getValue(), m.getValue(), INDEX_DIRECTORY, ZIP_PATH);
-                Query.search(a.getValue(), m.getValue(), INDEX_DIRECTORY, TOPIC_PATH, runName);
+                QueryIndex.search(a.getValue(), m.getValue(), INDEX_DIRECTORY, TOPIC_PATH, runName);
             }
         }
     }
