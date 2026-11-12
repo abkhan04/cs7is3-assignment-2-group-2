@@ -47,3 +47,7 @@ Thumbs.db
  
 # --- Lucene index (generated at runtime) ---
 index/
+
+# --- Data ---
+data/
+
