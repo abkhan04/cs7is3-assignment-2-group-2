@@ -13,6 +13,9 @@ public class App {
     // Directory where the search index will be saved
     private static String INDEX_DIRECTORY = "data/index";
 
+    // File where the collection is stored
+    private static String ZIP_PATH = "data/Assignment Two.zip";
+
     public static void main(String[] args) throws IOException {
         // Add more analyzers here
         Map<String, Analyzer> analyzers = new LinkedHashMap<>();
@@ -28,8 +31,7 @@ public class App {
                 String runName = a.getKey() + "_" + m.getKey();
                 System.out.println("Running " + runName);
 
-                Index.createIndex(a.getValue(), m.getValue(), INDEX_DIRECTORY);
-                // QueryIndex.testQueries(a.getValue(), m.getValue(), INDEX_DIRECTORY, runName);
+                Index.createIndex(a.getValue(), m.getValue(), INDEX_DIRECTORY, ZIP_PATH);
             }
         }
     }
