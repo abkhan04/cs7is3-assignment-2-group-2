@@ -16,6 +16,9 @@ public class App {
     // File where the collection is stored
     private static String ZIP_PATH = "data/Assignment Two.zip";
 
+    // File where the topics are stored
+    private static String TOPIC_PATH = "data/topics.txt";
+
     public static void main(String[] args) throws IOException {
         // Add more analyzers here
         Map<String, Analyzer> analyzers = new LinkedHashMap<>();
@@ -32,6 +35,7 @@ public class App {
                 System.out.println("Running " + runName);
 
                 Index.createIndex(a.getValue(), m.getValue(), INDEX_DIRECTORY, ZIP_PATH);
+                Query.search(a.getValue(), m.getValue(), INDEX_DIRECTORY, TOPIC_PATH, runName);
             }
         }
     }
