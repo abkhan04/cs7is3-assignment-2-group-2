@@ -1,7 +1,7 @@
 COLLECTION := data/collection.zip
 TOPICS := data/topics.txt
 
-.PHONY: download
+.PHONY: download run
 
 download: $(COLLECTION) $(TOPICS)
 
@@ -19,3 +19,5 @@ $(TOPICS):
 	  --output '$@.part'
 	mv '$@.part' '$@'
 
+run:
+	mvn compile exec:java
