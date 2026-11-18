@@ -19,13 +19,18 @@ import org.apache.lucene.search.similarities.Similarity;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 
+import org.apache.lucene.document.StringField;
+import org.apache.lucene.document.TextField;
+import org.apache.lucene.document.Field;
+import java.util.regex.Matcher;
+
 public class Index {
     public static void createIndex(Analyzer analyzer, Similarity similarity, String indexPath, String zipPath) throws IOException {
         // Create new index
         IndexWriterConfig config = new IndexWriterConfig(analyzer)
                 .setOpenMode(IndexWriterConfig.OpenMode.CREATE)
                 .setSimilarity(similarity);
-        
+
         // Store index on disk
         Directory directory = FSDirectory.open(Paths.get(indexPath));
         IndexWriter writer = new IndexWriter(directory, config);
@@ -48,8 +53,13 @@ public class Index {
                 for (ZipEntry file : files) {
                     indexFile(zip, file, source, writer);
                 }
+                // check progress print
+                System.out.println("Finished processing source: " + source.name());
             }
         }
+        writer.commit();
+
+        System.out.println("Total indexed documents: " + writer.getDocStats().numDocs);
 
         // Commit changes and close everything
         writer.close();
@@ -89,14 +99,71 @@ public class Index {
     }
 
     private static void indexDocument(CharSequence record, Source source, IndexWriter writer) throws IOException {
+        // extract the document identifier
+        String docNo = extractAllFields(record, fieldPattern("DOCNO"));
+
+        // skip documents with no identifer
+        if (docNo.isEmpty()) {
+            return;
+        }
+
+        // extract title
+        String title = extractField(record, source.titleField);
+
+        // extract article content
+        String content = extractField(record, fieldPattern("TEXT"));
+
+        // this is needed as not every doc has a TEXT field, some have GRAPHIC (LA TIMES)
+        if (content.isBlank()) {
+            content = extractAllFields(record, fieldPattern("GRAPHIC"));
+        }
+
+        title = cleanText(title);
+        content = cleanText(content);
+
+        // Create the Lucene document
         Document document = new Document();
-        // TODO: Process the record
+
+        // doc identifier
+        document.add(new StringField("id", docNo, Field.Store.YES));
+
+        // article title
+        document.add(new TextField("title", title, Field.Store.YES));
+
+        // article body
+        document.add(new TextField("content", content, Field.Store.NO));
+
+        // doc source
+        document.add(new StringField("source", source.name(), Field.Store.YES));
 
         writer.addDocument(document);
     }
 
     private static Pattern fieldPattern(String tag) {
         return Pattern.compile("<" + tag + ">(.*?)</" + tag + ">", Pattern.DOTALL);
+    }
+
+    private static String extractField(CharSequence record, Pattern pattern) {
+        // this combines multiple TEXT fields in a doc into a single TEXT field
+        Matcher matcher = pattern.matcher(record);
+
+        if (matcher.find()) {
+            return matcher.group(1).strip();
+        }
+
+        return "";
+    }
+
+    private static String extractAllFields(CharSequence record, Pattern pattern) {
+        // this is for multiple occurrences
+        Matcher matcher = pattern.matcher(record);
+        StringBuilder result = new StringBuilder();
+
+        while (matcher.find()) {
+            result.append(matcher.group(1)).append(" ");
+        }
+
+        return result.toString().trim();
     }
 
     private enum Source {
@@ -117,5 +184,16 @@ public class Index {
             String name = file.getName();
             return !file.isDirectory() && name.startsWith("Assignment Two/" + folder + "/");
         }
+    }
+
+    private static String cleanText(String text) {
+        // cleans text from doc collection
+        return text
+                .replaceAll("(?s)<!--.*?-->", " ") //remove comments not part of doc
+                .replace("&blank;", " ") // remove special char
+                .replace("&hyph;", "-") // remove special char
+                .replaceAll("<[^>]+>", " ") // remove tags
+                .replaceAll("\\s+", " ") // replace white spaces and newlines
+                .trim();
     }
 }
