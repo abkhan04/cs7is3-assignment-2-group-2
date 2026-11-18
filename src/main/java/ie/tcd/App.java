@@ -28,12 +28,12 @@ public class App {
     private static String TOPIC_PATH = "data/topics.txt";
 
     public static void main(String[] args) throws IOException {
-        // Analysers (one index each). Only "english" is enabled for now because indexing is slow.
+        // Analysers (one index each)
         Map<String, Analyzer> analyzers = new LinkedHashMap<>();
-        // analyzers.put("standard", new StandardAnalyzer());
+        analyzers.put("standard", new StandardAnalyzer());
         analyzers.put("english", new EnglishAnalyzer());
-        // analyzers.put("stopwords_only", new CustomAnalyser(true, false));
-        // analyzers.put("porter_stemming", new CustomAnalyser(true, true));
+        analyzers.put("stopwords_only", new CustomAnalyser(true, false));
+        analyzers.put("porter_stemming", new CustomAnalyser(true, true));
 
         // Retrieval models
         Map<String, Similarity> models = new LinkedHashMap<>();
