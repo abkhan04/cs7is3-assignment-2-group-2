@@ -55,7 +55,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version>
         <configuration>
-          <mainClass>ie.tcd.App</mainClass>
+          <mainClass>ie.tcd.WeightedExperiment</mainClass>
         </configuration>
       </plugin>
     </plugins>
